@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Para mi amor 💖</title>
+    <style>
+        :root {
+            --bg1: #ffd1dc;
+            --bg2: #fff0f6;
+            --card: rgba(255, 255, 255, 0.84);
+            --text: #1f1f1f;
+            --muted: rgba(0, 0, 0, 0.62);
+            --accent: #ff2d55;
+            --shadow: 0 18px 60px rgba(0, 0, 0, 0.18);
+            --radius: 22px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--text);
+            font-family: system-ui, Arial, sans-serif;
+            background: radial-gradient(circle at 20% 10%, var(--bg2), transparent 55%),
+                radial-gradient(circle at 80% 30%, #ffe3ed, transparent 60%),
+                linear-gradient(135deg, var(--bg1), var(--bg2));
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Fondo con corazoncitos suave */
+        .heart {
+            position: fixed;
+            left: 0;
+            top: 0;
+            font-size: 18px;
+            opacity: .18;
+            user-select: none;
+            pointer-events: none;
+            animation: drift linear forwards;
+            filter: blur(0.2px);
+            z-index: 0;
+        }
+
+        @keyframes drift {
+            0% {
+                transform: translate(var(--x), 110vh) scale(var(--s));
+                opacity: 0;
+            }
+
+            10% {
+                opacity: .18;
+            }
+
+            100% {
+                transform: translate(calc(var(--x) + 40px), -20vh) scale(calc(var(--s) + .4));
+                opacity: 0;
+            }
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            width: min(1100px, 92vw);
+            margin: 0 auto;
+            padding: 28px 0 60px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: radial-gradient(circle at 30% 30%, #fff, rgba(255, 255, 255, 0.35)),
+                linear-gradient(135deg, #ff4b5c, #ff8fab);
+            box-shadow: 0 10px 30px rgba(255, 45, 85, 0.25);
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+        }
+
+        .brand h1 {
+            font-size: 18px;
+            margin: 0;
+            letter-spacing: .2px;
+        }
+
+        .brand p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text);
+            background: var(--card);
+            padding: 10px 12px;
+            border-radius: 999px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        nav a:hover {
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 18px;
+            align-items: stretch;
+            margin: 18px 0 22px;
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 22px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+        }
+
+        .hero h2 {
+            margin: 0 0 10px;
+            font-size: 32px;
+            line-height: 1.15;
+        }
+
+        .hero h2 span {
+            color: var(--accent);
+            text-shadow: 0 8px 25px rgba(255, 45, 85, 0.25);
+        }
+
+        .hero p {
+            margin: 0 0 14px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.55;
+        }
+
+        .chips {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .chip {
+            background: rgba(255, 45, 85, 0.10);
+            color: #b0002a;
+            border: 1px solid rgba(255, 45, 85, 0.16);
+            padding: 8px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+        }
+
+        /* Slider */
+        .slider {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 12px;
+            padding: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+
+
+        @media (max-width: 500px) {
+            .frame {
+                height: 260px;
+            }
+        }
+
+        .frame {
+            background: rgba(255, 255, 255, 0.55);
+            display: grid;
+            place-items: center;
+        }
+
+        .frame {
+            border-radius: 18px;
+            overflow: hidden;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            /* vertical (selfies) */
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.16);
+            background: rgba(255, 255, 255, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            /* muestra completa */
+            display: block;
+            background: transparent;
+            transform: none !important;
+            /* por si algo intenta hacer zoom */
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            border: 0;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            transition: .2s;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.10);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .dots {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.18);
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .dot.active {
+            background: var(--accent);
+            transform: scale(1.2);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 26px 0 12px;
+        }
+
+        .section-title h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .section-title p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .list {
+            display: grid;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: rgba(255, 255, 255, 0.60);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 16px;
+            padding: 12px 14px;
+        }
+
+        .badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 14px;
+            background: rgba(255, 45, 85, 0.12);
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            flex: 0 0 auto;
+        }
+
+        .item b {
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .item span {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        /* Timeline */
+        .timeline {
+            margin-top: 10px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .step {
+            position: relative;
+            padding-left: 16px;
+        }
+
+        .step:before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 7px;
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--accent);
+            box-shadow: 0 0 0 4px rgba(255, 45, 85, 0.12);
+        }
+
+        .step b {
+            display: block;
+        }
+
+        .step span {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 24px;
+            padding: 16px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* Animación entrada */
+        .reveal {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity .55s ease, transform .55s ease;
+        }
+
+        .reveal.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+
+        <header class="reveal">
+            <div class="brand">
+                <div class="logo">💖</div>
+                <div>
+                    <h1>Nuestro San Valentín</h1>
+                    <p>Un mini sitio hecho con amor</p>
+                </div>
+            </div>
+
+            <nav>
+                <a href="#galeria">Galería</a>
+                <a href="#razones">Razones</a>
+                <a href="#momentos">Momentos</a>
+                <a href="#cupones">Cupones</a>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <div class="card reveal">
+                <h2>Para <span>mi niña hermosa</span> 💘</h2>
+                <p>A veces las palabras se quedan cortas ante la inmensidad de lo que siento, pero hoy quiero intentar
+                    plasmar en letras este sentimiento que no me cabe en el pecho. Hice esto para recordarte algo que
+                    parece simple, pero que lo cambia todo: contigo, absolutamente todo en este mundo se siente más
+                    bonito. No es solo la forma en que me miras o cómo encajamos, es esa sensación de que, a tu lado, la
+                    realidad se vuelve más suave, más brillante y mucho más real.
+
+                    Quiero darte las gracias, de todo corazón, por ser mi luz constante. En esos momentos donde el
+                    camino se pone oscuro o la incertidumbre me gana, basta tu presencia para iluminarlo todo y
+                    recordarme por dónde caminar. Gracias por ser mi calma, ese refugio seguro donde el ruido del mundo
+                    exterior desaparece y donde puedo ser yo mismo, sin filtros ni miedos. Y, sobre todo, gracias por tu
+                    risa, ese sonido que tiene el poder de desarmar cualquier tristeza y de convertir un día ordinario
+                    en el mejor de mis recuerdos.
+
+                    Hoy el calendario marca una cifra, pero para nosotros esto no es solo una fecha vacía en el tiempo.
+                    Es, en realidad, la excusa perfecta que el destino me regala para detenerme un momento y decirte con
+                    toda la fuerza de mi voz lo que mi alma ya sabe de memoria: que te elijo hoy, mañana y cada uno de
+                    los días que están por venir. Te elijo con tus virtudes y tus días difíciles, te elijo en la alegría
+                    y en el silencio, porque no hay lugar en el que prefiera estar que no sea construyendo una vida a tu
+                    lado. Gracias por existir, por coincidir conmigo en este rincón del universo y por enseñarme que el
+                    amor, cuando es de verdad, se siente como volver a casa. Eres, y siempre serás, mi decisión
+                    favorita.
+                </p>
+                <div class="chips">
+                    <div class="chip">💌 Carta digital</div>
+                    <div class="chip">📸 Tus fotitos</div>
+                    <div class="chip">✨ Detalles</div>
+                    <div class="chip">🧸 Mucho amor</div>
+                </div>
+            </div>
+
+            <div class="card slider reveal" id="galeria">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                    <div>
+                        <b style="font-size:14px;">Galería</b>
+                        <div style="color:var(--muted); font-size:12px;">Mis fotos favoritas de mi persona favorita
+                        </div>
+                    </div>
+                    <div style="font-size:20px;">📷</div>
+                </div>
+
+                <div class="frame">
+                    <img id="foto" src="1.jpeg" alt="Mi amor" />
+                </div>
+
+                <div class="controls">
+                    <button class="btn" id="prev">⟵</button>
+                    <div class="dots" id="dots"></div>
+                    <button class="btn" id="next">⟶</button>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-title">
+            <div>
+                <h3 id="razones">Razones por las que te amo</h3>
+                <p>Todas las razones que necesitas para amarte… y por las que no puedo dejar de hacerlo.</p>
+            </div>
+            <div>🫶</div>
+        </div>
+
+        <section class="grid">
+
+            <!-- RAZONES -->
+            <div class="card reveal">
+                <div class="list">
+
+                    <div class="item">
+                        <div class="badge">🌙</div>
+                        <div>
+                            <b>Tu paz</b>
+                            <span>Contigo la mente descansa… como si todo encajara por fin.</span>
+                        </div>
+                    </div>
+
+                    <div class="item">
+                        <div class="badge">✨</div>
+                        <div>
+                            <b>Tu forma de ser</b>
+                            <span>Tu manera de mirar el mundo hace que todo se sienta más bonito.</span>
+                        </div>
+                    </div>
+
+                    <div class="item">
+                        <div class="badge">😂</div>
+                        <div>
+                            <b>Tu risa</b>
+                            <span>Es mi sonido favorito. Donde suena, yo quiero quedarme.</span>
+                        </div>
+                    </div>
+
+                    <div class="item">
+                        <div class="badge">💞</div>
+                        <div>
+                            <b>Tu corazón</b>
+                            <span>Tienes una dulzura que no se encuentra todos los días.</span>
+                        </div>
+                    </div>
+
+                    <div class="item">
+                        <div class="badge">🔥</div>
+                        <div>
+                            <b>Tu mirada</b>
+                            <span>Cuando me miras, siento que el mundo se detiene.</span>
+                        </div>
+                    </div>
+
+                    <div class="item">
+                        <div class="badge">🌸</div>
+                        <div>
+                            <b>Tu esencia</b>
+                            <span>No intentas ser perfecta… y eso te hace perfecta para mí.</span>
+                        </div>
+                    </div>
+
+                    <div class="item">
+                        <div class="badge">🤍</div>
+                        <div>
+                            <b>Tu apoyo</b>
+                            <span>Siempre estás ahí, incluso cuando no lo pido.</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- MOMENTOS -->
+            <div class="card reveal" id="momentos">
+                <b style="font-size:14px;">Momentos</b>
+                <div style="color:var(--muted); font-size:12px; margin-top:4px;">
+                    Nuestra mini historia, versión romántica
+                </div>
+
+                <div class="timeline">
+
+                    <div class="step">
+                        <b>El día que te vi y pensé: “wow”</b>
+                        <span>Fue como si el mundo hiciera pausa un segundo.</span>
+                    </div>
+
+                    <div class="step">
+                        <b>Cuando entendí que eras tú</b>
+                        <span>En lo simple: una conversación, una mirada, un “cómo estás”.</span>
+                    </div>
+
+                    <div class="step">
+                        <b>La primera risa juntos</b>
+                        <span>Ahí supe que quería escuchar esa risa mil veces más.</span>
+                    </div>
+
+                    <div class="step">
+                        <b>Nuestras conversaciones eternas</b>
+                        <span>Horas que parecen minutos cuando estoy contigo.</span>
+                    </div>
+
+                    <div class="step">
+                        <b>Los momentos difíciles</b>
+                        <span>Porque incluso ahí, nos elegimos.</span>
+                    </div>
+
+                    <div class="step">
+                        <b>Hoy</b>
+                        <span>Te elijo otra vez. Y mañana también. Y siempre.</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- CUPONES -->
+            <div class="card reveal" id="cupones">
+                <b style="font-size:14px;">Cupones canjeables 🎟️</b>
+                <div style="color:var(--muted); font-size:12px; margin-top:4px;">
+                    Tú mandas. Yo cumplo 😌
+                </div>
+
+                <div class="list">
+
+                    <div class="item">
+                        <div class="badge">🍓</div>
+                        <div>
+                            <b>Vale por un día de videojuegos</b>
+                            <span>Lo que tú quieras y cuanto tiempo quieras.</span>
+                        </div>
+                    </div>
+
+                    <div class="item">
+                        <div class="badge">🎬</div>
+                        <div>
+                            <b>Vale por maratón de pelis</b>
+                            <span>Con cobija, snacks y besos ilimitados.</span>
+                        </div>
+                    </div>
+
+                    <div class="item">
+                        <div class="badge">💆‍♀️</div>
+                        <div>
+                            <b>Vale por mimos</b>
+                            <span>Atención premium + besitos extra.</span>
+                        </div>
+                    </div>
+
+                    <div class="item">
+                        <div class="badge">🍕</div>
+                        <div>
+                            <b>Vale por comida sorpresa</b>
+                            <span>Yo invito y tú eliges.</span>
+                        </div>
+                    </div>
+
+                    <div class="item">
+                        <div class="badge">🌃</div>
+                        <div>
+                            <b>Vale por cita nocturna</b>
+                            <span>Una noche especial solo para nosotros.</span>
+                        </div>
+                    </div>
+
+                    <div class="item">
+                        <div class="badge">🎁</div>
+                        <div>
+                            <b>Vale por regalo inesperado</b>
+                            <span>Algo pequeño pero lleno de significado.</span>
+                        </div>
+                    </div>
+
+                    <div class="item">
+                        <div class="badge">💌</div>
+                        <div>
+                            <b>Vale por carta personalizada</b>
+                            <span>Escrita solo para ti, cuando tú quieras.</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+        <footer class="reveal">
+            Hecho con 💖 (y con ganas de verte sonreír).
+
+        </footer>
+    </div>
+
+    <script>
+        // ===== Corazones suaves (random) =====
+        function spawnHeart() {
+            const h = document.createElement("div");
+            h.className = "heart";
+            h.textContent = "💗";
+            const x = Math.random() * 100;
+            const s = (Math.random() * 0.9 + 0.6).toFixed(2);
+            const dur = Math.random() * 5 + 6;
+
+            h.style.setProperty("--x", x + "vw");
+            h.style.setProperty("--s", s);
+            h.style.animationDuration = dur + "s";
+
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), dur * 1000);
+        }
+        setInterval(spawnHeart, 550);
+
+        // ===== Slider de fotos =====
+        const fotos = ["1.jpeg", "2.jpeg", "3.jpeg", "4.jpeg"];
+        let idx = 0;
+        const img = document.getElementById("foto");
+        const dotsWrap = document.getElementById("dots");
+
+        function renderDots() {
+            dotsWrap.innerHTML = "";
+            fotos.forEach((_, i) => {
+                const d = document.createElement("div");
+                d.className = "dot" + (i === idx ? " active" : "");
+                d.addEventListener("click", () => { idx = i; show(); });
+                dotsWrap.appendChild(d);
+            });
+        }
+
+        function show() {
+            img.style.opacity = 0;
+            img.style.transform = "scale(1.04)";
+            setTimeout(() => {
+                img.src = fotos[idx];
+                renderDots();
+                img.style.opacity = 1;
+                img.style.transform = "scale(1.02)";
+            }, 160);
+        }
+
+        document.getElementById("prev").addEventListener("click", () => {
+            idx = (idx - 1 + fotos.length) % fotos.length;
+            show();
+        });
+
+        document.getElementById("next").addEventListener("click", () => {
+            idx = (idx + 1) % fotos.length;
+            show();
+        });
+
+        // Auto-play suave
+        setInterval(() => {
+            idx = (idx + 1) % fotos.length;
+            show();
+        }, 4500);
+
+        renderDots();
+
+        // ===== Animación entrada (reveal) =====
+        const obs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) e.target.classList.add("show");
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
+    </script>
+</body>
+
+</html>

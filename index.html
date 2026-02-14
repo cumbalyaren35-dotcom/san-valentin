@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>💘 San Valentín 💘</title>
+
+<style>
+  body{
+    margin:0;
+    overflow:hidden;
+    font-family: system-ui, Arial, sans-serif;
+    background: linear-gradient(135deg,#ff9a9e,#fad0c4);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+  }
+
+  .card{
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(6px);
+    padding:40px;
+    border-radius:22px;
+    text-align:center;
+    box-shadow:0 16px 45px rgba(0,0,0,0.22);
+    z-index:2;
+    transform: translateY(0);
+    transition: transform .35s ease, opacity .35s ease;
+  }
+
+  h1{ margin:0 0 18px; font-size:28px; }
+  .sub{ margin:0 0 18px; opacity:.8; }
+
+  button{
+    padding:12px 20px;
+    font-size:16px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    margin:10px;
+    transition:0.2s;
+  }
+  .si{ background:#ff4b5c; color:white; }
+  .no{ background:#e7e7e7; }
+  button:hover{ transform:scale(1.06); }
+
+  /* Corazones */
+  .heart{
+    position:absolute;
+    color:#ff2d55;
+    font-size:20px;
+    animation:float 6s linear infinite;
+    opacity:.85;
+    user-select:none;
+    pointer-events:none;
+  }
+  @keyframes float{
+    0%{ transform:translateY(110vh) scale(1); opacity:1; }
+    100%{ transform:translateY(-15vh) scale(1.6); opacity:0; }
+  }
+
+  /* Overlay transición */
+  .overlay{
+    position:fixed; inset:0;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), rgba(255,0,80,.25), rgba(0,0,0,.25));
+    opacity:0;
+    pointer-events:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition: opacity .45s ease;
+    z-index:10;
+  }
+  .overlay.show{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  /* Canvas del ramo */
+  #bouquetCanvas{
+    width:min(520px, 92vw);
+    height:min(520px, 92vw);
+    border-radius:24px;
+    background: rgba(255,255,255,0.10);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 18px 60px rgba(0,0,0,0.20);
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .fadeout{
+    opacity:0;
+    transform: translateY(8px);
+  }
+
+  /* Texto mini dentro del overlay */
+  .overlayText{
+    position:fixed;
+    bottom: 28px;
+    width:100%;
+    text-align:center;
+    color: rgba(255,255,255,0.95);
+    font-weight:600;
+    text-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    letter-spacing:.2px;
+    opacity:0;
+    transform: translateY(6px);
+    transition: .35s ease;
+  }
+  .overlay.show .overlayText{
+    opacity:1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+
+<body>
+
+<div class="card" id="card">
+  <h1>¿Quieres ser mi San Valentín? 💘</h1>
+  <p class="sub">Prometo hacerlo especial ✨</p>
+  <button class="si" onclick="aceptar()">Sí 💖</button>
+  <button class="no" id="noBtn">No 😢</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <canvas id="bouquetCanvas"></canvas>
+  <div class="overlayText">Un ramito para ti… 💐✨</div>
+</div>
+
+<script>
+  // Botón NO que se mueve
+  const noBtn = document.getElementById("noBtn");
+  noBtn.addEventListener("mouseover", () => {
+    const x = Math.random() * (window.innerWidth - 120);
+    const y = Math.random() * (window.innerHeight - 60);
+    noBtn.style.position = "absolute";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+  });
+
+  // Corazones random
+  function crearCorazon(){
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "❤️";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.fontSize = (Math.random() * 22 + 14) + "px";
+    heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6500);
+  }
+  setInterval(crearCorazon, 260);
+
+  // ======= Animación: lucecitas formando ramo =======
+  const canvas = document.getElementById("bouquetCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function fitCanvas(){
+    // Ajusta el canvas a su tamaño en pantalla (retina friendly)
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width  = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener("resize", fitCanvas);
+
+  function rand(min,max){ return Math.random()*(max-min)+min; }
+
+  function bezier(p0,p1,p2,p3,t){
+    const u = 1-t;
+    return {
+      x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
+      y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y
+    };
+  }
+
+  function makeStemPath(cx, cy, side=1){
+    // tallo curvito hacia izq/der
+    return (t) => {
+      const p0 = {x: cx, y: cy};
+      const p3 = {x: cx + side*rand(40,70), y: cy - rand(210,250)};
+      const p1 = {x: cx + side*rand(15,30), y: cy - rand(70,90)};
+      const p2 = {x: cx + side*rand(55,95), y: cy - rand(140,175)};
+      return bezier(p0,p1,p2,p3,t);
+    };
+  }
+
+  // “lucecita” tipo partícula
+  const sparkles = [];
+
+  function addSparkle(x,y,color){
+    sparkles.push({
+      x, y,
+      r: rand(1.2, 2.4),
+      a: 0,
+      life: rand(0.8, 1.4),
+      color,
+      tw: rand(0.015, 0.045),
+      jitter: rand(0.6, 1.6),
+      vx: rand(-0.15, 0.15),
+      vy: rand(-0.25, 0.05)
+    });
+  }
+
+  function drawGlow(x,y,r,color,alpha){
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function draw(){
+    const w = canvas.getBoundingClientRect().width;
+    const h = canvas.getBoundingClientRect().height;
+
+    // fondo suave
+    ctx.clearRect(0,0,w,h);
+    const g = ctx.createRadialGradient(w*0.5,h*0.35, 10, w*0.5,h*0.55, w*0.55);
+    g.addColorStop(0, "rgba(255,255,255,0.18)");
+    g.addColorStop(1, "rgba(255,255,255,0.00)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,w,h);
+
+    // partículas
+    for(let i=sparkles.length-1;i>=0;i--){
+      const s = sparkles[i];
+      s.a += s.tw;
+      s.life -= 0.01;
+
+      const pulse = 0.6 + 0.4*Math.sin(s.a*6);
+      const alpha = Math.max(0, Math.min(1, s.life)) * pulse;
+
+      s.x += s.vx + rand(-s.jitter, s.jitter)*0.02;
+      s.y += s.vy + rand(-s.jitter, s.jitter)*0.02;
+
+      drawGlow(s.x, s.y, s.r, s.color, alpha);
+
+      if(s.life <= 0) sparkles.splice(i,1);
+    }
+  }
+
+  let animId = null;
+
+  function animateBouquet(durationMs=1150){
+    fitCanvas();
+
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+
+    const base = { x: w*0.50, y: h*0.83 };
+
+    // 3 tallos (centro, izq, der)
+    const stems = [
+      makeStemPath(base.x, base.y, 0),
+      makeStemPath(base.x-10, base.y, -1),
+      makeStemPath(base.x+10, base.y,  1),
+    ];
+
+    // flores arriba: puntos en círculos/pétalos
+    function flowerPoints(cx, cy, radius){
+      const pts = [];
+      for(let k=0;k<28;k++){
+        const ang = (Math.PI*2) * (k/28);
+        const petal = radius + Math.sin(ang*6) * (radius*0.35);
+        pts.push({
+          x: cx + Math.cos(ang)*petal,
+          y: cy + Math.sin(ang)*petal*0.95
+        });
+      }
+      return pts;
+    }
+
+    // colores de lucecitas
+    const colors = ["#fff2a8","#ffd1e8","#ff5c8a","#b9ffde","#ffffff"];
+
+    const start = performance.now();
+
+    function frame(now){
+      const t = (now - start) / durationMs;
+      const clamped = Math.min(1, Math.max(0, t));
+
+      // cada frame dibuja y agrega nuevas lucecitas siguiendo el “trazo”
+      // tallos: de 0→clamped
+      stems.forEach((path, si) => {
+        const steps = 6; // cuántos puntos por frame
+        for(let s=0;s<steps;s++){
+          const tt = Math.min(1, clamped + (s/steps)*0.02);
+          const p = path(tt);
+          addSparkle(p.x + rand(-1.5,1.5), p.y + rand(-1.5,1.5), colors[si % colors.length]);
+        }
+      });
+
+      // cuando va llegando al final, dibuja flores arriba
+      if(clamped > 0.55){
+        // ubicaciones de flores (ligeramente diferentes)
+        const tops = [
+          stems,
+          stems,
+          stems,
+        ];
+        tops.forEach((top, i) => {
+          const pts = flowerPoints(top.x, top.y, 18 + i*2);
+          const reveal = (clamped - 0.55) / 0.45; // 0..1
+          const count = Math.floor(pts.length * Math.min(1, reveal));
+          for(let k=0;k<count;k++){
+            const p = pts[k];
+            addSparkle(p.x + rand(-1.2,1.2), p.y + rand(-1.2,1.2), colors[(i+2)%colors.length]);
+          }
+        });
+      }
+
+      // lazo en la base (ramito)
+      if(clamped > 0.75){
+        const reveal = (clamped - 0.75) / 0.25;
+        const bowCenter = {x: base.x, y: base.y - 25};
+        const bowPts = [];
+        const R = 22;
+        for(let a=0;a<Math.PI*2;a+=Math.PI/20){
+          bowPts.push({x: bowCenter.x + Math.cos(a)*R, y: bowCenter.y + Math.sin(a)*R*0.55});
+        }
+        const count = Math.floor(bowPts.length * Math.min(1, reveal));
+        for(let i=0;i<count;i++){
+          const p = bowPts[i];
+          addSparkle(p.x + rand(-1,1), p.y + rand(-1,1), "#ffffff");
+        }
+      }
+
+      draw();
+
+      if(clamped < 1 || sparkles.length > 0){
+        animId = requestAnimationFrame(frame);
+      }
+    }
+
+    if(animId) cancelAnimationFrame(animId);
+    animId = requestAnimationFrame(frame);
+  }
+
+  // Al aceptar: animación y redirección a home.html
+  function aceptar(){
+    const card = document.getElementById("card");
+    const overlay = document.getElementById("overlay");
+
+    card.classList.add("fadeout");
+    overlay.classList.add("show");
+
+    // ejecuta el ramo ✨💐
+    animateBouquet(1150);
+
+    // dale un poquito más de tiempo para verlo
+    setTimeout(() => {
+  window.location.href = "home.html";
+}, 6000);
+  }
+</script>
+
+</body>
+</html>
